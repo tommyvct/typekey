@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-  <title>Typekey — Checksum worksheet</title>
+  <title data-zh="Typekey — 密钥校验表">Typekey — Checksum worksheet</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%232954ed'/%3E%3Cpath d='M7 18h10v-5h12v10H17v-5M8 18v5m5-5v4' stroke='white' stroke-width='3.4' fill='none'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -38,6 +38,16 @@
     .brand { font-size: 25px; font-weight: 730; letter-spacing: -1.15px; gap: 10px; color: #121c30; }
     .logo { width: 37px; height: 37px; }
     .top-actions { gap: 24px; font-size: 14px; font-weight: 500; }
+    .language { order: 3; position: relative; }
+    #language {
+      appearance: none; cursor: pointer; padding: 0 28px 0 33px; height: 35px;
+      background: white; color: #39475f; border: 1px solid #d4dce8; border-radius: 8px; font: inherit;
+    }
+    #language:hover { border-color: #acbbd1; }
+    .language .icon { position: absolute; pointer-events: none; left: 10px; width: 16px; }
+    .language .icon:last-child { left: auto; right: 8px; width: 14px; }
+    :root:lang(zh) { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+    :lang(zh):is(h1, h2) { letter-spacing: 0; }
     .local { color: #47546a; gap: 10px; }
     .local::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #16a477; box-shadow: 0 0 0 4px #e5f7f0; }
     .top-actions::before { content: ""; background: var(--line); height: 20px; width: 1px; order: 1; }
@@ -48,6 +58,7 @@
     h1 { font-size: clamp(33px, 3vw, 40px); font-weight: 680; line-height: 1.2; letter-spacing: -1.5px; }
     .intro p { font-size: 16px; line-height: 1.5; color: var(--sub); margin-top: 9px; }
     .actions { gap: 12px; }
+    .print-option { cursor: pointer; gap: 7px; white-space: nowrap; color: #39475f; font-size: 14px; font-weight: 500; margin-right: 6px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 9px;
       border-radius: 9px; border: 1px solid #d4dce8; background: white; color: #25344c;
@@ -68,6 +79,7 @@
       content: "Drop a file here"; position: absolute; inset: 5px; display: grid; place-items: center;
       background: #f0f5ffef; border-radius: 13px; border: 2px dashed var(--blue); color: var(--blue); font-weight: 600;
     }
+    .input-card.dragging:lang(zh)::after { content: "将文件拖放到这里"; }
     .tag { display: inline-flex; align-items: center; border-radius: 6px; padding: 4px 8px; font: 600 12px/1.2 "Segoe UI",Arial,sans-serif; letter-spacing: 0; }
     #sample { color: #355ed9; background: #edf2ff; }
     .quiet { font-size: 13px; font-weight: 550; gap: 5px; color: var(--sub); min-height: 26px; }
@@ -97,7 +109,7 @@
     .segments { padding: 3px; background: #edf1f7; border-radius: 8px; gap: 2px; }
     .segments label { position: relative; }
     .segments input { opacity: 0; position: absolute; margin: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
-    .segments span { display: block; padding: 5px 9px; min-width: 53px; font-size: 12px; font-weight: 600; line-height: 16px; text-align: center; border-radius: 6px; color: #53637c; }
+    .segments span { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 9px; min-width: 53px; font-size: 12px; font-weight: 600; line-height: 18px; border-radius: 6px; color: #53637c; }
     .segments input:checked + span, #otherMode { background: white; box-shadow: 0 1px 4px #23355620; color: var(--blue); }
     .segments input:focus-visible + span { outline: 2px solid #85a4ff; }
     #ending { color: var(--sub); font-weight: 400; font-size: 13px; }
@@ -235,6 +247,10 @@
       .sheet-head { padding-bottom: 17px; }
       .newline { margin-top: 14px; padding-block: 12px 15px; }
     }
+    @media screen and (max-width: 1150px) {
+      .actions { flex-wrap: wrap; justify-content: flex-end; }
+      .print-option { order: 1; flex-basis: 100%; justify-content: flex-end; min-height: 28px; margin-right: 0; white-space: normal; }
+    }
     @media screen and (max-width: 740px) {
       .top .wrap { height: 62px; }
       .brand { font-size: 22px; gap: 8px; }
@@ -295,8 +311,12 @@
       .merged:after { display: none; }
       .sum { font-size: 14px; }
     }
-    @media screen and (max-width: 490px) {
+    @media screen and (max-width: 620px) {
       .local, .top-actions::before { display: none; }
+    }
+    @media screen and (max-width: 490px) {
+      #help span { display: none; }
+      #help .icon { width: 20px; height: 20px; }
       .sheet-head .icon { display: none; }
       .group-size .icon { display: block; }
       #viewFull { gap: 4px; font-size: 12px; }
@@ -320,6 +340,15 @@
       .wrap, .layout, .sheet { display: block; width: 100%; margin: 0; padding: 0; border: 0; box-shadow: none; }
       .top, .intro, .left, .sheet-head, .hint, #toggleLevels, #toast, dialog, .empty { display: none !important; }
       #printHeading, #levels[hidden] { display: block !important; }
+      #printGuide:not([hidden]) { display: block !important; }
+      #printGuide { break-inside: avoid; padding-top: 4mm; font-size: 10pt; line-height: 1.35; }
+      #printGuide h2 { padding-top: 3mm; border-top: 1.5px solid; font-size: 13pt; line-height: 1.3; }
+      #printGuide h3 { font-size: 10.5pt; margin: 3mm 0 1mm; }
+      #printGuide h3 span:last-child { font-size: 9.5pt; font-weight: 400; margin-left: 2mm; }
+      #printGuide p { margin-top: 1mm; }
+      #printGuide code, #printGuide pre { font: 9.5pt/1.35 var(--mono); }
+      #printGuide pre { margin: 0; padding-left: 3mm; border-left: 2px solid #888; white-space: pre-wrap; overflow-wrap: anywhere; }
+      #fileHints { display: grid; grid-template-columns: auto 1fr; column-gap: 4mm; }
       #printHeading { padding-bottom: 3mm; break-inside: avoid; break-after: avoid; }
       #printHeading h2 { font-size: 15pt; overflow-wrap: anywhere; }
       #printHeading p { margin-top: 1.5mm; white-space: pre-wrap; }
@@ -387,20 +416,32 @@
         Typekey
       </div>
       <div class="top-actions row">
-        <span class="local row">Runs locally</span>
-        <button id="help" class="row"><svg class="icon"><use href="#i-help"/></svg>How it works</button>
+        <span class="local row" data-zh="本地运行">Runs locally</span>
+        <button id="help" class="row" aria-label="How it works" data-zh-aria="使用说明"><svg class="icon"><use href="#i-help"/></svg><span data-zh="使用说明">How it works</span></button>
+        <div class="language row">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
+          <select id="language" aria-label="Language" data-zh-aria="语言" autocomplete="off">
+            <option lang="zh-CN" value="zh-CN" selected>简体中文</option>
+            <option lang="en" value="en">English</option>
+          </select>
+          <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+        </div>
       </div>
     </div>
   </header>
   <main class="wrap">
     <div class="intro row between">
       <div>
-        <h1>Checksum worksheet</h1>
-        <p>Break long keys into small groups to spot transcription errors.</p>
+        <h1 data-zh="密钥校验表">Checksum worksheet</h1>
+        <p data-zh="将长密钥分组校验，快速定位抄写错误。">Break long keys into small groups to spot transcription errors.</p>
       </div>
       <div class="actions row">
-        <button class="btn" id="save" disabled><svg class="icon"><use href="#i-save"/></svg>Save file</button>
-        <button class="btn primary" id="print" disabled><svg class="icon"><use href="#i-print"/></svg>Print sheet</button>
+        <label class="print-option row">
+          <input class="tick" type="checkbox" id="printHints" autocomplete="off" checked>
+          <span data-zh="打印手动校验和计算步骤">Print manual checksum calculation instructions</span>
+        </label>
+        <button class="btn" id="save" disabled><svg class="icon"><use href="#i-save"/></svg><span data-zh="保存文件">Save file</span></button>
+        <button class="btn primary" id="print" disabled><svg class="icon"><use href="#i-print"/></svg><span data-zh="打印校验表">Print sheet</span></button>
       </div>
     </div>
     <div class="layout">
@@ -408,18 +449,18 @@
         <section class="card input-card">
           <div class="row between">
             <div class="row">
-              <h2 class="row"><svg class="icon"><use href="#i-text"/></svg><label for="source">Source text</label></h2>
-              <span id="sample" class="tag">Sample</span>
+              <h2 class="row"><svg class="icon"><use href="#i-text"/></svg><label for="source" data-zh="源文本">Source text</label></h2>
+              <span id="sample" class="tag" data-zh="示例">Sample</span>
             </div>
-            <button class="quiet row" id="clear"><svg class="icon"><use href="#i-clear"/></svg>Clear</button>
+            <button class="quiet row" id="clear"><svg class="icon"><use href="#i-clear"/></svg><span data-zh="清空">Clear</span></button>
           </div>
           <p id="fileName" hidden></p>
           <div class="field">
-            <textarea id="source" class="source" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no" wrap="soft" placeholder="Type or paste a key, or drop a file here…"></textarea>
+            <textarea id="source" class="source" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no" wrap="soft" placeholder="Type or paste a key, or drop a file here…" data-zh-placeholder="输入或粘贴密钥，或将文件拖放到这里…"></textarea>
             <div class="meta row between">
               <span id="stats"></span>
               <div class="encoding row">
-                <select id="encoding" aria-label="Text encoding" title="Text encoding" autocomplete="off">
+                <select id="encoding" aria-label="Text encoding" title="Text encoding" data-zh-aria="文本编码" autocomplete="off">
                   <option selected>ASCII</option>
                   <option>UTF-8</option>
                   <option>UTF-16LE</option>
@@ -427,28 +468,49 @@
                 </select>
                 <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
               </div>
-              <span id="hexLabel" hidden>Hex · read only</span>
+              <span id="hexLabel" data-zh="十六进制 · 只读" hidden>Hex · read only</span>
             </div>
           </div>
           <div class="input-actions">
-            <button id="paste" class="btn"><svg class="icon"><use href="#i-paste"/></svg>Paste</button>
-            <button id="upload" class="btn"><svg class="icon"><use href="#i-upload"/></svg>Upload file</button>
+            <button id="paste" class="btn"><svg class="icon"><use href="#i-paste"/></svg><span data-zh="粘贴">Paste</span></button>
+            <button id="upload" class="btn"><svg class="icon"><use href="#i-upload"/></svg><span data-zh="上传文件">Upload file</span></button>
             <input id="file" type="file" hidden>
           </div>
           <div class="newline">
             <div class="row between">
-              <span id="lineLabel">Line endings</span>
+              <span id="lineLabel" data-zh="换行符">Line endings</span>
               <div class="row segments" role="radiogroup" aria-labelledby="lineLabel">
                 <span id="otherMode" hidden></span>
-                <label><input type="radio" name="mode" value="LF"><span>LF</span></label>
-                <label><input type="radio" name="mode" value="CRLF"><span>CRLF</span></label>
+                <label title="LF (Unix)">
+                  <input type="radio" name="mode" value="LF">
+                  <span>
+                    <svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true">
+                      <path fill="#171c23" d="M16 1c-5 0-7 3.6-7 8.2C9 14 3 17 3 23c0 5 6 7 13 7s13-2 13-7c0-6-6-9-6-13.8C23 4.6 21 1 16 1Z"/>
+                      <path fill="white" d="M16 10c-3 0-4 3-5.5 5.5C6 22 7 28 16 28s10-6 5.5-12.5C20 13 19 10 16 10Z"/>
+                      <ellipse fill="white" cx="13.4" cy="8.3" rx="2.3" ry="3.2"/>
+                      <ellipse fill="white" cx="18.6" cy="8.3" rx="2.3" ry="3.2"/>
+                      <circle cx="14" cy="8.6" r="1.2"/><circle cx="18" cy="8.6" r="1.2"/>
+                      <path fill="#ffb21b" stroke="#ca7300" stroke-width=".7" d="M11 12q5-5 10 0l-5 3Zm-9 12 4-1q2-5 5 1l3 5q-1 3-6 1l-7-2Zm28 0-4-1q-2-5-5 1l-3 5q1 3 6 1l7-2Z"/>
+                    </svg>
+                    LF
+                  </span>
+                </label>
+                <label title="CRLF (Windows)">
+                  <input type="radio" name="mode" value="CRLF">
+                  <span>
+                    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                      <path fill="#0078d4" d="M0 0h6.5v6.5H0zm7.5 0H14v6.5H7.5zM0 7.5h6.5V14H0zm7.5 0H14V14H7.5z"/>
+                    </svg>
+                    CRLF
+                  </span>
+                </label>
               </div>
             </div>
             <label class="row between">
-              Final newline
+              <span data-zh="末尾换行">Final newline</span>
               <span class="row">
                 <span id="ending" aria-hidden="true"></span>
-                <input type="checkbox" id="terminate" role="switch" aria-label="Final newline">
+                <input type="checkbox" id="terminate" role="switch" aria-label="Final newline" data-zh-aria="末尾换行">
               </span>
             </label>
           </div>
@@ -464,20 +526,20 @@
             </defs>
             <g fill="none" stroke="url(#fade)" stroke-width=".85"></g>
           </svg>
-          <h2 class="row">Full checksum <span class="tag">SHA-256</span></h2>
+          <h2 class="row"><span data-zh="整体校验值">Full checksum</span> <span class="tag">SHA-256</span></h2>
           <div class="total-value row">
-            <button id="full" aria-label="View full checksum" disabled>—</button>
-            <button class="copy-icon" id="copyFull" title="Copy full SHA-256 checksum" aria-label="Copy full SHA-256 checksum" disabled><svg class="icon"><use href="#i-copy"/></svg></button>
+            <button id="full" aria-label="View full checksum" data-zh-aria="查看整体校验值" disabled>—</button>
+            <button class="copy-icon" id="copyFull" title="Copy full SHA-256 checksum" aria-label="Copy full SHA-256 checksum" data-zh-aria="复制完整的 SHA-256 校验值" disabled><svg class="icon"><use href="#i-copy"/></svg></button>
           </div>
-          <button class="row" id="viewFull" disabled>View full hash<svg class="icon"><use href="#i-arrow"/></svg></button>
+          <button class="row" id="viewFull" disabled><span data-zh="查看完整哈希值">View full hash</span><svg class="icon"><use href="#i-arrow"/></svg></button>
         </section>
       </div>
       <section class="card sheet">
         <div class="sheet-head row between">
-          <h2 class="row"><svg class="icon"><use href="#i-grid"/></svg>Checksum breakdown</h2>
+          <h2 class="row"><svg class="icon"><use href="#i-grid"/></svg><span data-zh="分组校验">Checksum breakdown</span></h2>
           <div class="progress row"><span class="track"><span id="bar"></span></span><span id="checked"></span></div>
           <label class="group-size row">
-            Group size
+            <span data-zh="每组长度">Group size</span>
             <select id="groupSize" autocomplete="off"></select>
             <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
           </label>
@@ -486,48 +548,72 @@
         <div id="empty" class="empty" hidden>
           <svg class="icon"><use href="#i-grid"/></svg>
           <p id="emptyMessage" role="status"></p>
-          <button class="link" id="loadExample">Use sample text</button>
-          <button class="link" id="useUtf8" hidden>Use UTF-8</button>
+          <button class="link" id="loadExample" data-zh="使用示例文本">Use sample text</button>
+          <button class="link" id="useUtf8" data-zh="改用 UTF-8" hidden>Use UTF-8</button>
         </div>
         <div id="breakdown" hidden>
           <div class="legend" id="legend"></div>
           <div class="larger" hidden>
-            <button class="row" id="toggleLevels" aria-expanded="true" aria-controls="levels">Larger groups<svg class="icon"><use href="#i-down"/></svg></button>
+            <button class="row" id="toggleLevels" aria-expanded="true" aria-controls="levels"><span data-zh="更大分组">Larger groups</span><svg class="icon"><use href="#i-down"/></svg></button>
             <div id="levels"></div>
           </div>
           <div class="table-area">
-            <table aria-label="Source groups and SHA-256 checksums">
+            <table aria-label="Source groups and SHA-256 checksums" data-zh-aria="源文本分组及 SHA-256 校验值">
               <thead></thead>
             </table>
           </div>
-          <div class="hint row"><svg class="icon"><use href="#i-info"/></svg>Click a group to select it in the source, or a checksum to view its full hash.</div>
+          <div class="hint row"><svg class="icon"><use href="#i-info"/></svg><span data-zh="点击分组可在源文本中选中对应内容，点击校验值可查看完整哈希值。">Click a group to select it in the source, or a checksum to view its full hash.</span></div>
           <div id="newlineWarning" class="newline-warning row" role="status" hidden>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v4m0 4h.01"/></svg>
-            <p><strong>No final newline.</strong> Do not press Enter after the last character.</p>
+            <p><strong data-zh="末尾没有换行符。">No final newline.</strong> <span data-zh="输入最后一个字符后，请勿按回车键。">Do not press Enter after the last character.</span></p>
           </div>
+          <section class="print-only" id="printGuide" hidden>
+            <h2 data-zh="如何手动核对校验和">How to verify checksums manually</h2>
+            <p id="hintIntro"></p>
+            <p>
+              <strong data-zh="如果某组包含 LF、CRLF 或单独的 CR，请勿在命令行中手动输入该组。">If a group contains LF, CRLF, or a lone CR, skip the manual command-line check for that group.</strong>
+              <span data-zh="在右引号后按回车键会执行命令，字符串中不会添加换行符。请在 Typekey 中核对该组。">Pressing Enter after the closing quote runs the command without adding a line break to the string. Check that group in Typekey.</span>
+            </p>
+            <p data-zh="命令历史可能会保留输入的内容。如果文本包含敏感信息或单引号，请直接使用 Typekey。">Shell history may retain what you type. Use Typekey for sensitive text or groups containing a single quote.</p>
+            <p data-zh="要核对包含换行符或字节顺序标记（BOM）的完整文件，请使用下方的文件校验命令。">To include line breaks and any byte order mark (BOM) in the whole-file checksum, use the file commands below.</p>
+            <h3>Windows PowerShell <span data-zh="如果你正在使用 CMD，请先切换到 PowerShell。">If you use CMD, switch to PowerShell first.</span></h3>
+            <pre id="psHint"></pre>
+            <h3>Unix Bash <span data-zh="请使用 UTF-8 编码的终端。">Use a UTF-8 terminal.</span></h3>
+            <pre id="bashHint"></pre>
+            <h3><span data-zh="校验已保存的文件">Check a saved file</span> <span data-zh="校验范围包括所有换行符和 BOM。请将 license.key 替换为实际文件名。">Includes all line endings and any BOM. Replace license.key with the file name.</span></h3>
+            <div id="fileHints">
+              <span>PowerShell</span><code>Get-FileHash -LiteralPath 'license.key' -Algorithm SHA256</code>
+              <span>Bash</span><code>sha256sum 'license.key'</code>
+            </div>
+            <div id="editorHints">
+              <h3 data-zh="保存时不在末尾添加换行符">Saving without a final newline</h3>
+              <p><strong>Vim</strong> &nbsp; <span data-zh="按 Esc，执行">Press Esc, run</span> <code>:setlocal nofixeol noeol</code><span data-zh="，再执行">, then save with</span> <code>:w</code><span data-zh=" 保存文件。">.</span></p>
+              <p><strong>Nano</strong> &nbsp; <span data-zh="使用">Open with</span> <code>nano -L license.key</code> <span data-zh="打开文件，避免自动在末尾添加换行符。">to disable automatic final newlines.</span></p>
+            </div>
+          </section>
         </div>
       </section>
     </div>
-    <noscript>Typekey requires JavaScript to calculate checksums locally.</noscript>
+    <noscript>请启用 JavaScript，以便 Typekey 在本地计算校验值。 Typekey requires JavaScript to calculate checksums locally.</noscript>
   </main>
   <dialog id="instructions" aria-labelledby="instructionsTitle">
     <div class="row between">
-      <h2 id="instructionsTitle">How it works</h2>
-      <button class="row quiet close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="instructionsTitle" data-zh="使用说明">How it works</h2>
+      <button class="row quiet close" aria-label="Close" data-zh-aria="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
     </div>
-    <p><strong>1. Make a reference.</strong> Replace the sample with your key or upload a file. Print the sheet. It contains the entire key, so keep it private.</p>
-    <p><strong>2. Type it on the other machine.</strong> Match the group size on the printed sheet. Each row has one checksum, with gaps every four characters for readability. Skip the gaps and only enter spaces and line breaks where marked. Check off rows as you go.</p>
-    <p><strong>3. Compare checksums.</strong> Start with the full checksum. If it differs, compare progressively smaller ranges to find the first wrong row. A missing character can shift all later rows.</p>
-    <p>Each checksum shows the first and last four hex digits of SHA-256 for the original bytes in that range. A short match can happen by chance. Compare the full hash for a final check.</p>
-    <p><strong>Line endings.</strong> Choose LF or CRLF to convert all line breaks. CRLF counts as two characters. The final newline switch adds a terminator or removes all trailing line breaks. Save file writes exactly what the worksheet checks.</p>
-    <p><strong>Encoding.</strong> ASCII is the default. Pick the same encoding on both machines. Text groups count Unicode code points. Hashes and downloads use the selected encoding. A byte order mark (BOM) is included only when present in the text.</p>
-    <p>Browsers can change pasted line endings. Upload the original file for an exact byte comparison. For UTF-16 without a BOM, select the correct byte order before upload.</p>
-    <p>Everything runs in this tab. Open a copy of this HTML file on each machine to use it offline. Each worksheet supports up to 64 KiB.</p>
+    <p><strong data-zh="1. 准备校验表。">1. Make a reference.</strong> <span data-zh="用密钥替换示例文本，或上传原文件，然后打印校验表。表中包含完整密钥，请妥善保管。">Replace the sample with your key or upload a file. Print the sheet. It contains the entire key, so keep it private.</span></p>
+    <p><strong data-zh="2. 在另一台电脑上录入。">2. Type it on the other machine.</strong> <span data-zh="按校验表设置每组长度。每行对应一个校验值。每四个字符之间的间隔仅用于排版，只在有标记的位置输入空格和换行符。每核对一行就打勾。">Match the group size on the printed sheet. Each row has one checksum, with gaps every four characters for readability. Skip the gaps and only enter spaces and line breaks where marked. Check off rows as you go.</span></p>
+    <p><strong data-zh="3. 比对校验值。">3. Compare checksums.</strong> <span data-zh="先比对整体校验值。如果不一致，从大组到小组逐级比对，找出最早出错的行。漏输一个字符可能导致后续各行全部错位。">Start with the full checksum. If it differs, compare progressively smaller ranges to find the first wrong row. A missing character can shift all later rows.</span></p>
+    <p data-zh="每个校验值显示对应范围内原始字节的 SHA-256 哈希值的前四位和后四位。缩写可能碰巧相同，最后请核对完整哈希值。">Each checksum shows the first and last four hex digits of SHA-256 for the original bytes in that range. A short match can happen by chance. Compare the full hash for a final check.</p>
+    <p><strong data-zh="换行符。">Line endings.</strong> <span data-zh="选择 LF 或 CRLF 可统一转换所有换行符。CRLF 占两个字符。开启「末尾换行」可添加换行符，关闭则会移除末尾所有换行符。保存的文件与校验时使用的字节完全一致。">Choose LF or CRLF to convert all line breaks. CRLF counts as two characters. The final newline switch adds a terminator or removes all trailing line breaks. Save file writes exactly what the worksheet checks.</span></p>
+    <p><strong data-zh="编码。">Encoding.</strong> <span data-zh="默认使用 ASCII。请在两台电脑上选择相同的编码。分组按 Unicode 码点计数，校验和保存使用所选编码。只有原文含有字节顺序标记（BOM）时才会保留该标记。">ASCII is the default. Pick the same encoding on both machines. Text groups count Unicode code points. Hashes and downloads use the selected encoding. A byte order mark (BOM) is included only when present in the text.</span></p>
+    <p data-zh="浏览器可能会改变粘贴内容的换行符。要逐字节精确比对，请上传原文件。对于没有 BOM 的 UTF-16 文件，请在上传前选择正确的字节序。">Browsers can change pasted line endings. Upload the original file for an exact byte comparison. For UTF-16 without a BOM, select the correct byte order before upload.</p>
+    <p data-zh="所有操作都在当前标签页内完成。在每台电脑上打开此 HTML 文件即可离线使用。每张校验表最多支持 64 KiB 数据。">Everything runs in this tab. Open a copy of this HTML file on each machine to use it offline. Each worksheet supports up to 64 KiB.</p>
   </dialog>
   <dialog id="hashDialog" aria-labelledby="hashTitle">
     <div class="row between">
       <h2 id="hashTitle"></h2>
-      <button class="row quiet close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <button class="row quiet close" aria-label="Close" data-zh-aria="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
     </div>
     <p id="hashInfo"></p>
     <code id="digest" tabindex="0"></code>
@@ -538,6 +624,28 @@
     const $ = selector => document.querySelector(selector);
     const source = $("#source");
     const table = $("table");
+    const language = $("#language");
+    const t = (en, zh) => language.value === "zh-CN" ? zh : en;
+
+    // Only translate explicitly marked interface text, never the user's input.
+    const labels = [...document.querySelectorAll("[data-zh]")].map(node => [node, node.textContent]);
+    const ariaLabels = [...document.querySelectorAll("[data-zh-aria]")].map(node => [node, node.getAttribute("aria-label")]);
+    const placeholder = source.placeholder;
+    function applyLanguage() {
+      document.documentElement.lang = language.value;
+      for (const [node, en] of labels) node.textContent = t(en, node.dataset.zh);
+      for (const [node, en] of ariaLabels) {
+        const label = t(en, node.dataset.zhAria);
+        node.setAttribute("aria-label", label);
+        if (node.hasAttribute("title")) node.title = label;
+      }
+      source.placeholder = t(placeholder, source.dataset.zhPlaceholder);
+    }
+    language.onchange = () => {
+      applyLanguage();
+      $("#toast").textContent = "";
+      update();
+    };
     const groupSize = $("#groupSize");
     for (let size = 4; size <= 64; size += 4) {
       groupSize.add(new Option(size, size, size === 8, size === 8));
@@ -559,7 +667,7 @@
     const newlines = { LF: "\n", CRLF: "\r\n", CR: "\r" };
     const lineName = line => Object.keys(newlines).find(name => newlines[name] === line);
     const hex = n => n.toString(16).padStart(2, "0");
-    const count = (n, unit) => n + " " + unit + (n === 1 ? "" : "s");
+    const count = (n, unit) => n + " " + t(unit + (n === 1 ? "" : "s"), unit === "byte" ? "字节" : "个字符");
     const short = hash => hash.slice(0, 4) + "…" + hash.slice(-4);
     const normalized = text => text.replace(/\r\n?/g, "\n");
     const lastBreak = text => text.match(/(?:\r\n?|\n)$/)?.[0] || "";
@@ -654,11 +762,11 @@
       else if (mode === "Mixed") mode = "LF";
       for (const radio of document.querySelectorAll('input[name="mode"]')) radio.checked = radio.value === mode;
       $("#otherMode").hidden = mode === "LF" || mode === "CRLF";
-      $("#otherMode").textContent = mode;
+      $("#otherMode").textContent = mode === "Mixed" ? t("Mixed", "混合") : mode;
       const ending = lastBreak(raw);
       $("#terminate").checked = !!ending;
       $("#terminate").disabled = !raw && !removedBreaks;
-      $("#ending").textContent = lineName(ending) || "None";
+      $("#ending").textContent = lineName(ending) || t("None", "无");
       $("#newlineWarning").hidden = !!binary || !raw || !!ending;
       $(".newline").hidden = !!binary;
       // A deletion joining a lone CR and LF turns them into one displayed break.
@@ -696,11 +804,11 @@
         const text = await navigator.clipboard.readText();
         if (request !== loadRequest) return;
         if (text) replaceSource(text);
-        else notify("The clipboard contains no text.");
+        else notify(t("The clipboard contains no text.", "剪贴板中没有文本。"));
       } catch {
         if (request !== loadRequest) return;
         if (!binary) { source.focus(); source.select(); }
-        notify("Clipboard access unavailable. Paste directly into the text box.");
+        notify(t("Clipboard access unavailable. Paste directly into the text box.", "无法访问剪贴板，请直接粘贴到文本框中。"));
       }
     };
 
@@ -714,11 +822,11 @@
     async function readFile(file) {
       if (!file) return;
       const request = ++loadRequest;
-      if (file.size > maxBytes) return notify("Choose a file of 64 KiB or less for this worksheet.");
+      if (file.size > maxBytes) return notify(t("Choose a file of 64 KiB or less for this worksheet.", "请选择不超过 64 KiB 的文件。"));
       try {
         const bytes = new Uint8Array(await file.arrayBuffer());
         if (request !== loadRequest) return;
-        if (!bytes.length) return notify("The selected file is empty.");
+        if (!bytes.length) return notify(t("The selected file is empty.", "所选文件为空。"));
         const format = fileEncoding(bytes);
         let text;
         try {
@@ -732,7 +840,7 @@
         encoding.value = format;
         replaceSource(text, file.name);
       } catch {
-        notify("Could not read that file. Try selecting it again.");
+        notify(t("Could not read that file. Try selecting it again.", "无法读取文件，请重新选择。"));
       }
     }
     $("#upload").onclick = () => $("#file").click();
@@ -753,7 +861,7 @@
       if (!event.dataTransfer.files.length) return;
       event.preventDefault();
       if (event.dataTransfer.files.length === 1) readFile(event.dataTransfer.files[0]);
-      else notify("Drop one file at a time.");
+      else notify(t("Drop one file at a time.", "请一次只拖放一个文件。"));
     });
 
     function encodeText(text) {
@@ -853,8 +961,10 @@
         $("#legend").replaceChildren();
         $("#empty").hidden = false;
         $("#emptyMessage").textContent = invalid >= 0
-          ? "ASCII cannot represent the character at offset " + invalid + ". Choose UTF-8 or UTF-16."
-          : total ? "Use up to 64 KiB of input per worksheet." : "Enter text or upload a file to see your checksums.";
+          ? t("ASCII cannot represent the character at offset " + invalid + ". Choose UTF-8 or UTF-16.",
+              "ASCII 无法表示偏移量为 " + invalid + " 的字符。请选择 UTF-8 或 UTF-16。")
+          : total ? t("Use up to 64 KiB of input per worksheet.", "每张校验表最多支持 64 KiB 数据。")
+                  : t("Enter text or upload a file to see your checksums.", "输入文本或上传文件后即可查看校验值。");
         return;
       }
       try {
@@ -863,20 +973,22 @@
         if (version !== revision) return;
         $("#breakdown").hidden = $(".progress").hidden = true;
         $("#empty").hidden = false;
-        $("#emptyMessage").textContent = "SHA-256 is unavailable. Open this file locally or use HTTPS in a modern browser.";
+        $("#emptyMessage").textContent = t("SHA-256 is unavailable. Open this file locally or use HTTPS in a modern browser.",
+          "无法使用 SHA-256。请用现代浏览器在本地打开此文件，或通过 HTTPS 访问。");
         console.error(error);
       }
     }
 
     const specials = new Map([
-      [" ", ["SP", "Space"]], ["\n", ["LF", "Line feed"]], ["\r", ["CR", "Carriage return"]],
-      ["\t", ["TAB", "Tab"]], ["\uFEFF", ["BOM", "Byte order mark"]], ["\u00a0", ["NB", "Non-breaking space"]]
+      [" ", ["SP", "Space", "空格"]], ["\n", ["LF", "Line feed", "换行"]], ["\r", ["CR", "Carriage return", "回车"]],
+      ["\t", ["TAB", "Tab", "制表符"]], ["\uFEFF", ["BOM", "Byte order mark", "字节顺序标记"]], ["\u00a0", ["NB", "Non-breaking space", "不换行空格"]]
     ]);
     function displayUnit(value, legend) {
       if (binary) return hex(value).toUpperCase();
       if (!/[\s\p{Cc}\p{Cf}\p{M}]/u.test(value)) return value;
       const code = "U+" + value.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
-      const [label, description] = specials.get(value) || [code, code];
+      const [label, en, zh] = specials.get(value) || [code, code, code];
+      const description = t(en, zh);
       legend.set(label, description);
       const token = element("span", "marker", label);
       token.title = description;
@@ -890,7 +1002,8 @@
       const button = element("button", "sum", group.hash.slice(0, 4));
       button.append(element("span", "dots", "…"), group.hash.slice(-4));
       Object.assign(button.dataset, group);
-      button.title = "View full hash for " + (binary ? "bytes " : "characters ") + range(group);
+      button.title = t("View full hash for " + (binary ? "bytes " : "characters ") + range(group),
+        "查看第 " + range(group) + (binary ? " 字节" : " 个字符") + "的完整哈希值");
       button.setAttribute("aria-label", button.title + ", " + short(group.hash));
       return button;
     }
@@ -905,13 +1018,13 @@
       const legend = new Map();
       const widths = [...levels.keys()].slice(0, 3);
       const rowSize = widths[0];
-      const label = binary ? " bytes" : " chars";
+      const label = binary ? t(" bytes", " 字节") : t(" chars", " 字符");
       const header = element("thead");
       const head = header.insertRow();
-      for (const name of ["", "Offset", binary ? "Bytes (hex)" : "Characters", ...widths.map(w => w + label)]) {
+      for (const name of ["", t("Offset", "偏移量"), binary ? t("Bytes (hex)", "字节（十六进制）") : t("Characters", "字符"), ...widths.map(w => w + label)]) {
         const th = element("th", "", name);
         th.scope = "col";
-        if (!name) th.append(checkbox("Check all rows", "all"));
+        if (!name) th.append(checkbox(t("Check all rows", "勾选所有行"), "all"));
         head.append(th);
       }
       const rows = levels.get(rowSize);
@@ -928,13 +1041,13 @@
           content.append(body);
         }
         const row = body.insertRow();
-        const tick = checkbox("Check " + range(group));
+        const tick = checkbox(t("Check ", "勾选范围 ") + range(group));
         tick.checked = checkedRows.has(i);
         row.insertCell().append(tick);
         row.append(element("td", "pos", group.start));
         const chars = element("td", "chars");
         const select = element("button", "group-text");
-        select.title = "Select " + range(group) + " in the source";
+        select.title = t("Select " + range(group) + " in the source", "在源文本中选中 " + range(group));
         select.onclick = () => selectGroup(group.start, group.end);
         chars.append(select);
         for (let start = group.start; start < group.end; start += 4) {
@@ -964,17 +1077,17 @@
       table.classList.toggle("long", rows.length > 24);
       table.replaceChildren(content);
       $("#legend").replaceChildren();
-      if (binary) $("#legend").textContent = "Binary view. Each pair of hex digits represents one original byte.";
+      if (binary) $("#legend").textContent = t("Binary view. Each pair of hex digits represents one original byte.", "二进制视图。每两位十六进制数表示一个原始字节。");
       for (const [name, description] of legend) {
         if (name === description) continue;
         $("#legend").append(element("span", "marker", name), " " + description + "   ");
       }
-      if (legend.size) $("#legend").append("Boxed labels represent one character each.");
+      if (legend.size) $("#legend").append(t("Boxed labels represent one character each.", "每个方框内的标记代表一个字符。"));
       progress(checkedRows.size, rows.length);
     }
 
     function render(units, root, levels) {
-      const unit = binary ? "bytes" : "chars";
+      const unit = binary ? t("bytes", "字节") : t("chars", "字符");
       $("#levels").replaceChildren();
       for (const [width, groups] of [...levels].slice(3)) {
         const section = element("div", "level");
@@ -991,21 +1104,24 @@
       renderTable(units, levels);
       Object.assign($("#full").dataset, root);
       $("#full").textContent = short(root.hash);
-      const ending = binary ? "" : "  ·  Line endings " + (/[\r\n]/.test(raw) ? mode : "None") +
-        "  ·  Final newline " + $("#ending").textContent;
-      const title = filename || (isSample ? "Sample" : "Checksum worksheet");
+      const lineFormat = { LF: "LF (Unix)", CRLF: "CRLF (Windows)", Mixed: t("Mixed", "混合") }[mode] || mode;
+      const ending = binary ? "" : "  ·  " + $("#lineLabel").textContent + " " + lineFormat +
+        "  ·  " + t("Final newline", "末尾换行") + " " + $("#ending").textContent;
+      const title = filename || (isSample ? $("#sample").textContent : $("h1").textContent);
       $("#printHeading").replaceChildren(
         element("h2", "", "Typekey   /   " + title),
-        element("p", "", $("#stats").textContent + "  ·  " + (binary ? "Hex" : encoding.value) + ending),
+        element("p", "", $("#stats").textContent + "  ·  " + (binary ? t("Hex", "十六进制") : encoding.value) + ending),
         element("p", "printed-hash", "SHA-256   " + root.hash),
-        element("p", "", "Full checksum   " + short(root.hash) + "   ·   Group size " + groupSize.value + " " + unit +
-          "   ·   Skip the gaps between groups of four.")
+        element("p", "", t("Full checksum", "整体校验值") + "   " + short(root.hash) + "   ·   " +
+          t("Group size ", "每组 ") + groupSize.value + " " + unit + "   ·   " +
+          t("Skip the gaps between groups of four.", "请忽略每四个字符之间的排版间隔。"))
       );
+      preparePrintHints();
       setReady(true);
     }
 
     function progress(done, total) {
-      $("#checked").textContent = done + " of " + total + " checked";
+      $("#checked").textContent = t(done + " of " + total + " checked", "已核对 " + done + " / " + total + " 行");
       $("#bar").style.width = (100 * done / total) + "%";
       $("#all").indeterminate = done > 0 && done < total;
       $("#all").checked = done === total;
@@ -1055,11 +1171,11 @@
 
     function viewHash(button) {
       const { hash, start, end, size } = button.dataset;
-      $("#hashTitle").textContent = button.id === "full" ? "Full checksum" :
-        (binary ? "Bytes " : "Characters ") + range({start: +start, end});
+      $("#hashTitle").textContent = button.id === "full" ? t("Full checksum", "整体校验值") :
+        (binary ? t("Bytes ", "字节 ") : t("Characters ", "字符 ")) + range({start: +start, end});
       $("#hashInfo").textContent = "SHA-256  ·  " + count(+size, "byte");
       $("#digest").textContent = hash;
-      $("#copyHash span").textContent = "Copy full hash";
+      $("#copyHash span").textContent = t("Copy full hash", "复制完整哈希值");
       $("#hashDialog").showModal();
     }
     $("#breakdown").onclick = event => {
@@ -1070,17 +1186,17 @@
     $("#copyFull").onclick = async () => {
       try {
         await navigator.clipboard.writeText($("#full").dataset.hash);
-        notify("Full SHA-256 checksum copied");
+        notify(t("Full SHA-256 checksum copied", "已复制完整的 SHA-256 校验值"));
       } catch { viewHash($("#full")); }
     };
     $("#copyHash").onclick = async () => {
       try {
         await navigator.clipboard.writeText($("#digest").textContent);
-        $("#copyHash span").textContent = "Copied";
+        $("#copyHash span").textContent = t("Copied", "已复制");
       } catch {
         const selection = getSelection();
         selection.selectAllChildren($("#digest"));
-        $("#copyHash span").textContent = "Use your device’s Copy command";
+        $("#copyHash span").textContent = t("Use your device’s Copy command", "请使用设备的复制功能");
       }
     };
     $("#help").onclick = () => $("#instructions").showModal();
@@ -1091,8 +1207,29 @@
       });
     }
     $("#hashDialog").onclose = () => { $("#digest").textContent = ""; };
-    // Print the warning inside the last unbroken block of rows so it cannot orphan.
+    $("#printHints").onchange = preparePrintHints;
+    function preparePrintHints() {
+      $("#printGuide").hidden = !$("#printHints").checked;
+      if ($("#printGuide").hidden) return;
+      const format = binary ? "UTF-8" : encoding.value;
+      const dotNetName = { "ASCII": "ASCII", "UTF-8": "UTF8", "UTF-16LE": "Unicode", "UTF-16BE": "BigEndianUnicode" }[format];
+      const convert = format.startsWith("UTF-16") ? "iconv -f UTF-8 -t " + format + " | " : "";
+      $("#hintIntro").textContent = t(
+        "For a single " + format + " group, replace ABCD1234 with the group’s text. Keep the single quotes and skip the worksheet gaps. Run the lines in order and compare the first and last four hex digits, ignoring case.",
+        "校验一组 " + format + " 文本时，将 ABCD1234 替换为该组内容。保留两侧的英文单引号，忽略排版间隔。逐行执行命令，核对哈希值的前四位和后四位，忽略字母大小写。"
+      );
+      $("#psHint").textContent = [
+        "$a = 'ABCD1234'",
+        "$b = [Text.Encoding]::" + dotNetName + ".GetBytes($a)",
+        "$s = [IO.MemoryStream]::new($b)",
+        "(Get-FileHash -InputStream $s -Algorithm SHA256).Hash"
+      ].join("\n");
+      $("#bashHint").textContent = "a='ABCD1234'\nprintf '%s' \"$a\" | " + convert + "sha256sum";
+      $("#editorHints").hidden = $("#newlineWarning").hidden;
+    }
+
     window.addEventListener("beforeprint", () => {
+      // Keep the warning inside the last unbroken block of rows.
       const warning = $("#newlineWarning");
       if (warning.hidden || $("#breakdown").hidden || $("#warningRow")) return;
       const row = table.lastElementChild.insertRow();
@@ -1103,7 +1240,7 @@
     });
     window.addEventListener("afterprint", () => {
       if (!$("#warningRow")) return;
-      $("#breakdown").append($("#newlineWarning"));
+      $("#printGuide").before($("#newlineWarning"));
       $("#warningRow").remove();
     });
     $("#print").onclick = () => window.print();
@@ -1124,6 +1261,7 @@
         " S 412 " + (99 - i * 5.3) + " 454 " + (80 - i * 4.9));
       $("#waves g").append(path);
     }
+    applyLanguage();
     $("#loadExample").click();
   </script>
   <div id="toast" role="status"></div>
