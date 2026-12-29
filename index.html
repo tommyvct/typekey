@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Typekey — Checksum worksheet</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%232954ed'/%3E%3Cpath d='M7 18h10v-5h12v10H17v-5M8 18v5m5-5v4' stroke='white' stroke-width='3.4' fill='none'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --ink: #152034;
+      --sub: #606d82;
+      --muted: #67768c;
+      --line: #dfe5ee;
+      --blue: #2b56e9;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: #f5f7fb;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body, h1, h2, h3, p { margin: 0; }
+    body { min-height: 100vh; }
+    button, textarea { font: inherit; color: inherit; }
+    button, input[type=checkbox] { cursor: pointer; }
+    button { padding: 0; background: none; border: 0; }
+    button:disabled, input:disabled { cursor: default; opacity: .48; }
+    :focus-visible { outline: 3px solid #85a4ff; outline-offset: 3px; }
+    [hidden], .print-only { display: none !important; }
+    .icon { width: 18px; height: 18px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .row { display: flex; align-items: center; gap: 9px; }
+    .between { justify-content: space-between; }
+    .wrap { width: min(1192px, 92%); margin: auto; }
+    .top { background: white; border-bottom: 1px solid var(--line); }
+    .top .wrap { height: 76px; }
+    .brand { font-size: 25px; font-weight: 730; letter-spacing: -1.15px; gap: 10px; color: #121c30; }
+    .logo { width: 37px; height: 37px; }
+    .top-actions { gap: 24px; font-size: 14px; font-weight: 500; }
+    .local { color: #47546a; gap: 10px; }
+    .local::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #16a477; box-shadow: 0 0 0 4px #e5f7f0; }
+    .top-actions::before { content: ""; background: var(--line); height: 20px; width: 1px; order: 1; }
+    #help { order: 2; font-weight: 600; gap: 7px; color: #39475f; }
+    #help:hover, .quiet:hover { color: var(--blue); }
+    main { padding: 44px 0 50px; }
+    .intro { margin-bottom: 30px; gap: 24px; }
+    h1 { font-size: clamp(33px, 3vw, 40px); font-weight: 680; line-height: 1.2; letter-spacing: -1.5px; }
+    .intro p { font-size: 16px; line-height: 1.5; color: var(--sub); margin-top: 9px; }
+    .actions { gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border-radius: 9px; border: 1px solid #d4dce8; background: white; color: #25344c;
+      padding: 0 18px; min-height: 44px; white-space: nowrap; font-weight: 600; font-size: 14px;
+      box-shadow: 0 1px 2px #1825410a; transition: background .15s, border-color .15s;
+    }
+    .btn:hover:enabled { background: #f8faff; border-color: #acbbd1; }
+    .btn.primary { background: var(--blue); border-color: #244cdd; color: white; box-shadow: 0 2px 4px #1d45c021, inset 0 1px #ffffff26; }
+    .btn.primary:hover:enabled { background: #2146d0; }
+    .btn:active:enabled { transform: translateY(1px); }
+    .layout { display: grid; grid-template-columns: 32.5% minmax(0, 1fr); align-items: start; gap: 24px; }
+    .left { display: grid; gap: 20px; min-width: 0; }
+    .card { background: white; border: 1px solid var(--line); box-shadow: 0 2px 4px #13213a04, 0 4px 12px #13213a03; border-radius: 16px; }
+    h2 { font-size: 19px; line-height: 26px; font-weight: 650; letter-spacing: -.5px; gap: 10px; }
+    h2 .icon { width: 21px; height: 21px; color: var(--blue); stroke-width: 2; }
+    .input-card { padding: 22px 23px 0; min-width: 0; position: relative; }
+    .input-card.dragging::after {
+      content: "Drop a file here"; position: absolute; inset: 5px; display: grid; place-items: center;
+      background: #f0f5ffef; border-radius: 13px; border: 2px dashed var(--blue); color: var(--blue); font-weight: 600;
+    }
+    .tag { display: inline-flex; align-items: center; border-radius: 6px; padding: 4px 8px; font: 600 12px/1.2 "Segoe UI",Arial,sans-serif; letter-spacing: 0; }
+    #sample { color: #355ed9; background: #edf2ff; }
+    .quiet { font-size: 13px; font-weight: 550; gap: 5px; color: var(--sub); min-height: 26px; }
+    .quiet .icon { width: 16px; height: 16px; }
+    .field { background: #f9fafd; border: 1px solid #d6dfeb; border-radius: 10px; margin: 19px 0 14px; overflow: hidden; }
+    .field:focus-within { border-color: #6888f3; box-shadow: 0 0 0 3px #2b56e914; }
+    .source {
+      width: 100%; display: block; padding: 13px 15px 0; resize: vertical; min-height: 100px; height: 130px;
+      font: 16px/1.65 var(--mono); letter-spacing: .15px; border: 0; background: transparent;
+      outline: 0; overflow-wrap: anywhere; word-break: break-all; caret-color: var(--blue); tab-size: 4;
+    }
+    #source::placeholder { color: #8190a6; font: 15px/1.6 "Segoe UI",sans-serif; letter-spacing: 0; }
+    .meta { padding: 13px 15px; font-size: 12.5px; color: var(--sub); gap: 5px; flex-wrap: wrap; }
+    .encoding { position: relative; margin: -5px -6px -5px 0; }
+    #encoding {
+      appearance: none; cursor: pointer; font: inherit; color: #425576; font-weight: 600;
+      background: #edf1f8; border-radius: 6px; border: 0; padding: 5px 23px 5px 8px;
+    }
+    #encoding:hover { background: #e3eafa; }
+    .encoding .icon { position: absolute; right: 5px; width: 14px; pointer-events: none; }
+    #encoding[aria-invalid=true] { color: #a33512; background: #fff1e4; }
+    #fileName { margin-top: 12px; font-size: 13px; color: var(--sub); overflow-wrap: anywhere; }
+    .input-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .input-actions .btn { min-height: 41px; padding: 0 8px; }
+    .newline { display: grid; gap: 14px; border-top: 1px solid #e7ebf2; padding: 17px 0 20px; margin-top: 20px; color: #39475f; font-size: 14px; font-weight: 500; }
+    .newline label { cursor: pointer; }
+    .segments { padding: 3px; background: #edf1f7; border-radius: 8px; gap: 2px; }
+    .segments label { position: relative; }
+    .segments input { opacity: 0; position: absolute; margin: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+    .segments span { display: block; padding: 5px 9px; min-width: 53px; font-size: 12px; font-weight: 600; line-height: 16px; text-align: center; border-radius: 6px; color: #53637c; }
+    .segments input:checked + span, #otherMode { background: white; box-shadow: 0 1px 4px #23355620; color: var(--blue); }
+    .segments input:focus-visible + span { outline: 2px solid #85a4ff; }
+    #ending { color: var(--sub); font-weight: 400; font-size: 13px; }
+    #terminate { appearance: none; margin: 0; width: 38px; height: 22px; padding: 3px; background: #b7c2d2; border-radius: 12px; transition: background .14s; }
+    #terminate::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; background: white; box-shadow: 0 1px 3px #1c283642; transition: transform .14s; }
+    #terminate:checked { background: var(--blue); }
+    #terminate:checked::before { transform: translateX(16px); }
+    .total { isolation: isolate; position: relative; overflow: hidden; color: white; background: linear-gradient(115deg,#244bd6,#305cf2 75%,#406dff); border-radius: 16px; padding: 22px 24px; box-shadow: 0 3px 8px #244bde12; }
+    #waves { z-index: -1; position: absolute; bottom: 0; right: 0; width: 90%; height: 100%; }
+    .total h2 { font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
+    .total .tag { background: #ffffff1f; border: 1px solid #ffffff36; font-size: 11px; letter-spacing: .4px; }
+    .total-value { gap: 14px; margin: 16px 0 21px; }
+    #full { font: 600 32px/1.2 var(--mono); letter-spacing: .5px; }
+    .copy-icon { border-radius: 7px; width: 32px; height: 32px; display: grid; place-items: center; background: #ffffff19; border: 1px solid #ffffff40; }
+    .copy-icon:enabled:hover { background: #ffffff35; }
+    #viewFull { font-size: 13px; font-weight: 550; gap: 7px; }
+    #viewFull:hover:enabled { text-decoration: underline; text-underline-offset: 3px; }
+    #viewFull .icon { width: 16px; height: 16px; }
+    .sheet-head { padding: 18px 24px; gap: 20px; }
+    .progress { margin-left: auto; font-size: 13px; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .group-size { position: relative; font-size: 13px; color: var(--sub); white-space: nowrap; }
+    #groupSize {
+      appearance: none; cursor: pointer; font: inherit; font-weight: 600; color: var(--ink);
+      padding: 0 29px 0 12px; height: 34px; border: 1px solid #d4dce8; border-radius: 8px; background: white;
+    }
+    #groupSize:hover { border-color: #acbbd1; }
+    .group-size .icon { position: absolute; right: 8px; width: 15px; pointer-events: none; }
+    .track { background: #e7ecf5; border-radius: 5px; width: 64px; height: 6px; overflow: hidden; }
+    #bar { display: block; height: 100%; background: var(--blue); transition: width .15s; }
+    .table-area { overflow-x: auto; }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: left; white-space: nowrap; }
+    th, td { padding: 0 10px; }
+    th { color: var(--sub); background: #f7f9fc; font-weight: 600; text-transform: uppercase; font-size: 11.5px; letter-spacing: .7px; height: 42px; border-block: 1px solid var(--line); }
+    th:first-child, td:first-child { padding-left: 24px; padding-right: 0; width: 44px; }
+    th:last-child, td:last-child { padding-right: 20px; }
+    th:nth-child(n+5), .merged { padding-left: 29px; }
+    td { height: 55px; font: 15px var(--mono); border-top: 1px solid #e9edf4; }
+    tbody:first-of-type tr:first-child td { border-top: 0; }
+    tbody tr:first-child td { border-color: #d3dce9; }
+    .tick { position: relative; margin: 0; vertical-align: middle; appearance: none; border: 1.5px solid #b9c4d4; height: 17px; width: 17px; border-radius: 5px; background: white; }
+    .tick:hover { border-color: var(--blue); }
+    .tick:checked, .tick:indeterminate { border-color: var(--blue); background: var(--blue); }
+    .tick:checked::after { content: ""; position: absolute; height: 8px; width: 4px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); left: 5px; top: 1px; }
+    .tick:indeterminate::after { content: ""; position: absolute; inset: 6px 3px; background: white; }
+    .pos { color: var(--muted); font-size: 13px; }
+    .chars { font-weight: 600; font-size: 17px; white-space: normal; min-width: 122px; }
+    .group-text { display: flex; flex-wrap: wrap; gap: 4px .82em; padding-block: 6px; text-align: left; letter-spacing: .6px; border-radius: 4px; }
+    .group-text:hover { background: #edf2ff; outline: 4px solid #edf2ff; }
+    .hex .group-text { font-size: 14px; letter-spacing: .1px; }
+    .quartet { display: inline-block; unicode-bidi: isolate; }
+    .marker { font: 600 10px/1.45 "Segoe UI",sans-serif; border-radius: 3px; border: 1px solid #ccd8f8; padding: 0 2px; margin: 0 1px; background: #edf3ff; color: #264dc6; vertical-align: 2px; letter-spacing: 0; }
+    .sum { font: 500 15px var(--mono); color: #284fce; border-radius: 4px; }
+    .sum:hover { background: #edf2ff; outline: 4px solid #edf2ff; }
+    .dots { color: #778bc5; }
+    .merged { position: relative; }
+    .merged:before { content: ""; position: absolute; width: 9px; height: 50%; left: 4px; top: 25%; border: 1.5px solid #c7d2e4; border-left: 0; border-radius: 0 5px 5px 0; }
+    .merged:after { content: ""; position: absolute; background: #c7d2e4; width: 8px; height: 1.5px; left: 14px; top: 50%; }
+    .merged[rowspan="1"]:before, .merged[rowspan="1"]:after { display: none; }
+    tr:has(.tick:checked) td:nth-child(-n+4) { background: #f0f6ff; }
+    .legend, .hint { padding: 17px 24px; color: var(--sub); font-size: 13px; line-height: 1.55; border-top: 1px solid var(--line); }
+    .hint { gap: 8px; }
+    .hint .icon { height: 16px; width: 16px; color: var(--muted); }
+    .newline-warning {
+      padding: 14px 24px; color: #854508; background: #fff8e8; border-top: 1px solid #f4dfae;
+      border-radius: 0 0 16px 16px; font-size: 14px; line-height: 1.5;
+    }
+    .legend { font-size: 12.5px; }
+    .legend:empty { display: none; }
+    .legend .marker { vertical-align: 1px; }
+    .larger { padding: 0 24px 16px; }
+    #toggleLevels { font-size: 14px; font-weight: 600; color: var(--blue); }
+    #toggleLevels[aria-expanded=true] svg { transform: rotate(180deg); }
+    .level { padding: 12px 0 0; margin-top: 12px; border-top: 1px solid var(--line); display: flex; align-items: baseline; gap: 20px; }
+    .level h3 { font-size: 13px; font-weight: 600; min-width: 78px; }
+    .ranges { display: grid; flex: 1; grid-template-columns: repeat(auto-fit,minmax(118px,1fr)); gap: 12px 8px; }
+    .ranges div { break-inside: avoid; }
+    .ranges .pos { display: block; font: 12px/1.7 var(--mono); }
+    .empty { text-align: center; padding: 90px 16px 120px; border-top: 1px solid var(--line); color: var(--sub); }
+    .empty .icon { width: 38px; height: 38px; color: #8b9abb; stroke-width: 1.4; }
+    .empty p { margin: 14px 0; font-size: 15px; line-height: 1.6; }
+    .link { color: var(--blue); font-weight: 600; font-size: 14px; }
+    .link:hover { text-decoration: underline; }
+    dialog { color: var(--ink); padding: 26px; width: min(92vw,500px); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 80px #13213a30; }
+    dialog::backdrop { background: #15213966; }
+    dialog .quiet { padding: 6px; }
+    dialog p { margin-top: 14px; line-height: 1.6; font-size: 15px; color: #49586e; }
+    dialog strong { color: var(--ink); font-weight: 600; }
+    #digest { display: block; padding: 14px; border-radius: 8px; background: #f3f6fc; overflow-wrap: anywhere; font: 16px/1.6 var(--mono); margin: 16px 0; user-select: all; }
+    #toast { z-index: 1; position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 90%; padding: 12px 20px; border-radius: 9px; background: #1b2840; color: white; font-size: 14px; box-shadow: 0 5px 20px #19274a24; }
+    #toast:empty { display: none; }
+
+    #breakdown[aria-busy=true] { visibility: hidden; }
+    #legend { padding-block: 12px; }
+    .larger { padding-top: 4px; }
+    #legend:not(:empty) + .larger { padding-top: 12px; }
+    @media screen and (min-width: 1001px) {
+      .left { position: sticky; top: 20px; }
+    }
+    @media screen and (min-width: 1001px) and (max-height: 820px) {
+      .top .wrap { height: 62px; }
+      main { padding: 24px 0; }
+      .intro { margin-bottom: 20px; }
+      .intro p { margin-top: 5px; }
+      h1 { font-size: 33px; }
+      .field { margin-block: 14px 12px; }
+      #source { height: 105px; }
+      .newline { padding-block: 12px 16px; margin-top: 15px; gap: 10px; }
+      .left { gap: 16px; }
+      td { height: 48px; }
+    }
+    @media screen and (max-width: 1150px) {
+      .wrap { width: 94%; }
+      .layout { gap: 18px; }
+      .input-card, .total, .sheet-head, .hint, .legend, .larger, .newline-warning { padding-inline: 17px; }
+      th, td { padding: 0 6px; }
+      th:first-child, td:first-child { padding-left: 17px; width: 39px; }
+      .input-actions { gap: 8px; }
+      .track { width: 46px; }
+    }
+    @media screen and (max-width: 1000px) {
+      .wrap { width: min(92%, 804px); }
+      main { padding-top: 29px; }
+      .intro { margin-bottom: 22px; }
+      .intro p { font-size: 14px; }
+      .actions { gap: 8px; }
+      .btn { padding-inline: 14px; }
+      .layout { grid-template-columns: 100%; }
+      .left { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px; }
+      .total { display: flex; flex-direction: column; justify-content: center; }
+      #waves { height: 62%; width: 118%; }
+      #source { height: 106px; }
+      .field { margin-block: 12px; }
+      .meta { padding-block: 10px; }
+      .input-card, .sheet-head { padding-top: 17px; }
+      .sheet-head { padding-bottom: 17px; }
+      .newline { margin-top: 14px; padding-block: 12px 15px; }
+    }
+    @media screen and (max-width: 740px) {
+      .top .wrap { height: 62px; }
+      .brand { font-size: 22px; gap: 8px; }
+      .logo { width: 32px; height: 32px; }
+      .top-actions { font-size: 13px; gap: 14px; }
+      main { padding-top: 24px; }
+      .intro { display: block; }
+      .actions { margin-top: 17px; }
+      .actions button { flex: 1; min-height: 41px; }
+      h1 { font-size: clamp(26px, 7.5vw, 32px); letter-spacing: -1px; }
+      h2 { font-size: 17px; }
+      .left { grid-template-columns: 100%; gap: 14px; }
+      .total { display: grid; grid-template-columns: 1fr auto; padding: 16px 18px; row-gap: 10px; }
+      .total h2 { grid-column: 1 / -1; font-size: 15px; }
+      .total-value { margin: 0; gap: 8px; }
+      #full { font-size: 24px; }
+      #waves { width: 65%; height: 100%; opacity: .7; }
+      .sheet-head h2 { font-size: 16px; gap: 7px; }
+      h2 .icon { width: 19px; height: 19px; }
+      .progress { font-size: 12px; }
+      .layout { gap: 14px; }
+      .hint { padding-block: 13px; font-size: 12px; }
+      .level { gap: 10px; }
+      .level h3 { min-width: 60px; }
+      .ranges { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+    }
+    @media screen and (max-width: 620px) {
+      .sheet-head { flex-wrap: wrap; gap: 12px; }
+      .group-size { flex-basis: 100%; justify-content: space-between; }
+      .track { display: none; }
+      table, thead { display: block; }
+      thead tr, tbody { display: grid; grid-template-columns: 30px 1fr 1.6fr 1.35fr; padding-inline: 14px; align-items: center; }
+      thead tr { background: #f7f9fc; border-block: 1px solid var(--line); }
+      tbody { border-bottom: 1px solid #d3dce9; }
+      tbody tr { display: contents; }
+      tbody tr:nth-child(1) { --order: 3; }
+      tbody tr:nth-child(2) { --order: 6; }
+      tbody tr:nth-child(3) { --order: 9; }
+      tbody tr:nth-child(4) { --order: 12; }
+      thead th:nth-child(n+5) { display: none; }
+      th, td, th:first-child, td:first-child, th:last-child, td:last-child {
+        padding: 0; border: 0; width: auto; height: auto; min-height: 46px; display: flex;
+        align-items: center; align-self: stretch; order: var(--order);
+      }
+      td:nth-child(4), th:nth-child(4) { justify-content: flex-end; }
+      .pos { font-size: 12px; }
+      th { font-size: 10px; letter-spacing: .3px; min-height: 36px !important; }
+      .chars { font-size: 15px; min-width: 0; }
+      .group-text { gap: 4px .55em; letter-spacing: .2px; }
+      .merged, .merged:last-child {
+        grid-column: 1 / -1; justify-content: space-between; min-height: 36px; padding-left: 30px;
+        border-top: 1px solid #e6ebf2; color: var(--sub);
+      }
+      .merged:before, .merged[rowspan="1"]:before {
+        display: block; position: static; content: attr(data-caption); border: 0; height: auto; width: auto;
+        font: 500 12px "Segoe UI",Arial,sans-serif;
+      }
+      .merged:after { display: none; }
+      .sum { font-size: 14px; }
+    }
+    @media screen and (max-width: 490px) {
+      .local, .top-actions::before { display: none; }
+      .sheet-head .icon { display: none; }
+      .group-size .icon { display: block; }
+      #viewFull { gap: 4px; font-size: 12px; }
+    }
+    @media screen and (max-width: 365px) {
+      .sheet-head, .input-card, .total { padding-inline: 12px; }
+      h2, .sheet-head h2 { font-size: 15px; }
+      #viewFull svg, .input-card h2 .icon { display: none; }
+      .btn { padding-inline: 9px; gap: 6px; }
+      .top-actions { gap: 6px; }
+      .sum { font-size: 13px; }
+      .segments span { min-width: 44px; padding-inline: 6px; }
+      .chars { font-size: 14px; }
+      thead tr, tbody { padding-inline: 9px; grid-template-columns: 25px auto 96px auto; }
+    }
+
+    @page { margin: 14mm 12mm; }
+    @media print {
+      :root, body { background: white; color: black; font-size: 10pt; }
+      body { min-height: auto; }
+      .wrap, .layout, .sheet { display: block; width: 100%; margin: 0; padding: 0; border: 0; box-shadow: none; }
+      .top, .intro, .left, .sheet-head, .hint, #toggleLevels, #toast, dialog, .empty { display: none !important; }
+      #printHeading, #levels[hidden] { display: block !important; }
+      #printHeading { padding-bottom: 3mm; break-inside: avoid; break-after: avoid; }
+      #printHeading h2 { font-size: 15pt; overflow-wrap: anywhere; }
+      #printHeading p { margin-top: 1.5mm; white-space: pre-wrap; }
+      .printed-hash { font: 10pt var(--mono); overflow-wrap: anywhere; }
+      .table-area { overflow: visible; }
+      #warningRow td { padding: 0; border: 0; white-space: normal; font-family: inherit; }
+      .newline-warning {
+        padding: 2mm 0 0; border-top: 1px solid black;
+        color: black; background: white; border-radius: 0; font-size: 10pt;
+      }
+      td, th { padding: 0 1.8mm; border-color: #aaa; }
+      td { height: 7.8mm; }
+      .long td { height: 6mm; }
+      .long:has(#warningRow) td { height: 5.85mm; }
+      th { height: 8mm; font-size: 9pt; }
+      th:first-child, td:first-child { padding-left: 1mm; width: 6mm; }
+      th:last-child, td:last-child { padding-right: 1mm; }
+      th:nth-child(n+5), .merged { padding-left: 6mm; }
+      tbody, tr, thead { break-inside: avoid; }
+      tbody tr:first-child td { border-color: #666; }
+      .merged:before { border-color: #777; left: 1px; }
+      .merged:after { left: 10px; border-top: 1px solid #777; }
+      .tick { width: 3.5mm; height: 3.5mm; border-radius: 2px; border: 1px solid #555 !important; background: white !important; }
+      .tick:after, th .tick { display: none; }
+      .sum, .dots, th, .pos, .marker, .legend { color: black; }
+      .group-text, .sum { background: transparent !important; outline: 0 !important; padding-block: 0; }
+      .sum { font-size: 10.5pt; }
+      .pos { font-size: 9pt; }
+      .chars { font-size: 12pt; min-width: 0; max-width: 42mm; }
+      .quartet { max-width: 100%; overflow-wrap: anywhere; }
+      .marker { border-color: #555; display: inline-block; font-size: 7pt; }
+      #legend { font-size: 9pt; padding: 2mm 0; break-after: avoid; }
+      .larger { padding: 0 0 3mm; }
+      .level { margin-top: 0; padding: 1.5mm 0; gap: 4mm; border-color: #aaa; }
+      .level h3 { font-size: 9pt; min-width: 20mm; }
+      .ranges { grid-template-columns: repeat(6,1fr); gap: 1mm 2mm; }
+      .ranges .pos { font-size: 8pt; line-height: 1.2; }
+      .ranges .sum { font-size: 10pt; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1.1.7-1.7 1-1.7 2.5m0 3h.01"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3M6 14h12v7H6zm12-3h.1"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M6 2.5h8l5.5 5.4V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5Z M14 3v5h5m-11 4h8m-8 4h6"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14m-8 4v7m4-7v7"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="5" rx="1.5"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9h.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="wrap row between">
+      <div class="brand row">
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#2b56e9"/>
+          <path fill="white" fill-rule="evenodd" d="M21 11h10v3h3v11h-3v3H21v-3h-3v-3h-4v4h-4v-4H7v-5h11v-3h3Zm2 5v7h6v-7Z"/>
+        </svg>
+        Typekey
+      </div>
+      <div class="top-actions row">
+        <span class="local row">Runs locally</span>
+        <button id="help" class="row"><svg class="icon"><use href="#i-help"/></svg>How it works</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro row between">
+      <div>
+        <h1>Checksum worksheet</h1>
+        <p>Break long keys into small groups to spot transcription errors.</p>
+      </div>
+      <div class="actions row">
+        <button class="btn" id="save" disabled><svg class="icon"><use href="#i-save"/></svg>Save file</button>
+        <button class="btn primary" id="print" disabled><svg class="icon"><use href="#i-print"/></svg>Print sheet</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="left">
+        <section class="card input-card">
+          <div class="row between">
+            <div class="row">
+              <h2 class="row"><svg class="icon"><use href="#i-text"/></svg><label for="source">Source text</label></h2>
+              <span id="sample" class="tag">Sample</span>
+            </div>
+            <button class="quiet row" id="clear"><svg class="icon"><use href="#i-clear"/></svg>Clear</button>
+          </div>
+          <p id="fileName" hidden></p>
+          <div class="field">
+            <textarea id="source" class="source" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no" wrap="soft" placeholder="Type or paste a key, or drop a file here…"></textarea>
+            <div class="meta row between">
+              <span id="stats"></span>
+              <div class="encoding row">
+                <select id="encoding" aria-label="Text encoding" title="Text encoding" autocomplete="off">
+                  <option selected>ASCII</option>
+                  <option>UTF-8</option>
+                  <option>UTF-16LE</option>
+                  <option>UTF-16BE</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+              </div>
+              <span id="hexLabel" hidden>Hex · read only</span>
+            </div>
+          </div>
+          <div class="input-actions">
+            <button id="paste" class="btn"><svg class="icon"><use href="#i-paste"/></svg>Paste</button>
+            <button id="upload" class="btn"><svg class="icon"><use href="#i-upload"/></svg>Upload file</button>
+            <input id="file" type="file" hidden>
+          </div>
+          <div class="newline">
+            <div class="row between">
+              <span id="lineLabel">Line endings</span>
+              <div class="row segments" role="radiogroup" aria-labelledby="lineLabel">
+                <span id="otherMode" hidden></span>
+                <label><input type="radio" name="mode" value="LF"><span>LF</span></label>
+                <label><input type="radio" name="mode" value="CRLF"><span>CRLF</span></label>
+              </div>
+            </div>
+            <label class="row between">
+              Final newline
+              <span class="row">
+                <span id="ending" aria-hidden="true"></span>
+                <input type="checkbox" id="terminate" role="switch" aria-label="Final newline">
+              </span>
+            </label>
+          </div>
+        </section>
+        <section class="total">
+          <svg id="waves" aria-hidden="true" viewBox="0 0 390 176" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="fade">
+                <stop offset="0" stop-color="white" stop-opacity="0"/>
+                <stop offset=".45" stop-color="white" stop-opacity=".3"/>
+                <stop offset="1" stop-color="white" stop-opacity=".55"/>
+              </linearGradient>
+            </defs>
+            <g fill="none" stroke="url(#fade)" stroke-width=".85"></g>
+          </svg>
+          <h2 class="row">Full checksum <span class="tag">SHA-256</span></h2>
+          <div class="total-value row">
+            <button id="full" aria-label="View full checksum" disabled>—</button>
+            <button class="copy-icon" id="copyFull" title="Copy full SHA-256 checksum" aria-label="Copy full SHA-256 checksum" disabled><svg class="icon"><use href="#i-copy"/></svg></button>
+          </div>
+          <button class="row" id="viewFull" disabled>View full hash<svg class="icon"><use href="#i-arrow"/></svg></button>
+        </section>
+      </div>
+      <section class="card sheet">
+        <div class="sheet-head row between">
+          <h2 class="row"><svg class="icon"><use href="#i-grid"/></svg>Checksum breakdown</h2>
+          <div class="progress row"><span class="track"><span id="bar"></span></span><span id="checked"></span></div>
+          <label class="group-size row">
+            Group size
+            <select id="groupSize" autocomplete="off"></select>
+            <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+          </label>
+        </div>
+        <div class="print-only" id="printHeading"></div>
+        <div id="empty" class="empty" hidden>
+          <svg class="icon"><use href="#i-grid"/></svg>
+          <p id="emptyMessage" role="status"></p>
+          <button class="link" id="loadExample">Use sample text</button>
+          <button class="link" id="useUtf8" hidden>Use UTF-8</button>
+        </div>
+        <div id="breakdown" hidden>
+          <div class="legend" id="legend"></div>
+          <div class="larger" hidden>
+            <button class="row" id="toggleLevels" aria-expanded="true" aria-controls="levels">Larger groups<svg class="icon"><use href="#i-down"/></svg></button>
+            <div id="levels"></div>
+          </div>
+          <div class="table-area">
+            <table aria-label="Source groups and SHA-256 checksums">
+              <thead></thead>
+            </table>
+          </div>
+          <div class="hint row"><svg class="icon"><use href="#i-info"/></svg>Click a group to select it in the source, or a checksum to view its full hash.</div>
+          <div id="newlineWarning" class="newline-warning row" role="status" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v4m0 4h.01"/></svg>
+            <p><strong>No final newline.</strong> Do not press Enter after the last character.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <noscript>Typekey requires JavaScript to calculate checksums locally.</noscript>
+  </main>
+  <dialog id="instructions" aria-labelledby="instructionsTitle">
+    <div class="row between">
+      <h2 id="instructionsTitle">How it works</h2>
+      <button class="row quiet close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <p><strong>1. Make a reference.</strong> Replace the sample with your key or upload a file. Print the sheet. It contains the entire key, so keep it private.</p>
+    <p><strong>2. Type it on the other machine.</strong> Match the group size on the printed sheet. Each row has one checksum, with gaps every four characters for readability. Skip the gaps and only enter spaces and line breaks where marked. Check off rows as you go.</p>
+    <p><strong>3. Compare checksums.</strong> Start with the full checksum. If it differs, compare progressively smaller ranges to find the first wrong row. A missing character can shift all later rows.</p>
+    <p>Each checksum shows the first and last four hex digits of SHA-256 for the original bytes in that range. A short match can happen by chance. Compare the full hash for a final check.</p>
+    <p><strong>Line endings.</strong> Choose LF or CRLF to convert all line breaks. CRLF counts as two characters. The final newline switch adds a terminator or removes all trailing line breaks. Save file writes exactly what the worksheet checks.</p>
+    <p><strong>Encoding.</strong> ASCII is the default. Pick the same encoding on both machines. Text groups count Unicode code points. Hashes and downloads use the selected encoding. A byte order mark (BOM) is included only when present in the text.</p>
+    <p>Browsers can change pasted line endings. Upload the original file for an exact byte comparison. For UTF-16 without a BOM, select the correct byte order before upload.</p>
+    <p>Everything runs in this tab. Open a copy of this HTML file on each machine to use it offline. Each worksheet supports up to 64 KiB.</p>
+  </dialog>
+  <dialog id="hashDialog" aria-labelledby="hashTitle">
+    <div class="row between">
+      <h2 id="hashTitle"></h2>
+      <button class="row quiet close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="hashInfo"></p>
+    <code id="digest" tabindex="0"></code>
+    <button class="btn primary" id="copyHash"><svg class="icon"><use href="#i-copy"/></svg><span>Copy full hash</span></button>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = selector => document.querySelector(selector);
+    const source = $("#source");
+    const table = $("table");
+    const groupSize = $("#groupSize");
+    for (let size = 4; size <= 64; size += 4) {
+      groupSize.add(new Option(size, size, size === 8, size === 8));
+    }
+    groupSize.onchange = () => {
+      checkedRows.clear();
+      update();
+    };
+    const encoder = new TextEncoder();
+    const encoding = $("#encoding");
+    let outputBytes;
+    encoding.onchange = () => update();
+    $("#useUtf8").onclick = () => {
+      encoding.value = "UTF-8";
+      update();
+    };
+    const example = "A7F3B92D4E8C61A5D0F29B7E3C8461FDA90E5B2C78D4F136BE057A9C2D6843F1";
+    const maxBytes = 64 * 1024;
+    const newlines = { LF: "\n", CRLF: "\r\n", CR: "\r" };
+    const lineName = line => Object.keys(newlines).find(name => newlines[name] === line);
+    const hex = n => n.toString(16).padStart(2, "0");
+    const count = (n, unit) => n + " " + unit + (n === 1 ? "" : "s");
+    const short = hash => hash.slice(0, 4) + "…" + hash.slice(-4);
+    const normalized = text => text.replace(/\r\n?/g, "\n");
+    const lastBreak = text => text.match(/(?:\r\n?|\n)$/)?.[0] || "";
+    const element = (tag, className, text) => {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    };
+
+    // Keep the original line endings outside the textarea, which always exposes LF.
+    let raw = "", binary = null, filename = "", isSample = false;
+    let mode = "LF", removedBreaks = "";
+    const checkedRows = new Map();
+    let revision = 0, loadRequest = 0, toastTimer;
+    function notify(message) {
+      $("#toast").textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("#toast").textContent = "", 3800);
+    }
+
+    function replaceSource(text, name = "", bytes = null, sample = false) {
+      checkedRows.clear();
+      removedBreaks = "";
+      if (name || sample || mode === "Mixed" || mode === "CR") mode = "LF";
+      raw = text;
+      binary = bytes;
+      filename = name;
+      isSample = sample;
+      source.readOnly = !!binary;
+      source.value = binary ? Array.from(binary, hex).join(" ").toUpperCase() : raw;
+      source.scrollTop = 0;
+      update();
+    }
+
+    function rawOffset(position) {
+      let offset = position;
+      for (let i = raw.indexOf("\r\n"); i !== -1 && i < offset; i = raw.indexOf("\r\n", i + 2)) {
+        offset++;
+      }
+      return offset;
+    }
+
+    function insertPaste(text) {
+      if (isSample || binary) {
+        replaceSource(text);
+        source.focus();
+        source.setSelectionRange(source.value.length, source.value.length);
+        return;
+      }
+      const start = source.selectionStart, end = source.selectionEnd;
+      raw = raw.slice(0, rawOffset(start)) + text + raw.slice(rawOffset(end));
+      source.setRangeText(normalized(text), start, end, "end");
+      removedBreaks = "";
+      update();
+    }
+
+    source.addEventListener("focus", () => { if (isSample) source.select(); });
+    source.addEventListener("paste", event => {
+      if (!event.clipboardData?.types.includes("text/plain")) return;
+      const text = event.clipboardData.getData("text/plain");
+      // Leave ordinary text pastes to the browser to retain native undo.
+      if (event.isTrusted && !isSample && !binary && mode === "LF" && !text.includes("\r")) return;
+      event.preventDefault();
+      insertPaste(text);
+    });
+
+    // Limit the prefix match to the caret so identical adjacent lines keep their own endings.
+    let editStart = null;
+    source.addEventListener("beforeinput", () => { editStart = source.selectionStart; });
+    source.addEventListener("input", () => {
+      if (binary) return;
+      const prev = normalized(raw), next = source.value;
+      let left = 0, right = 0;
+      while (left < (editStart ?? prev.length) && left < prev.length && prev[left] === next[left]) left++;
+      while (right < prev.length - left && right < next.length - left &&
+             prev[prev.length - 1 - right] === next[next.length - 1 - right]) right++;
+      const inserted = next.slice(left, next.length - right);
+      raw = raw.slice(0, rawOffset(left)) + inserted.replace(/\n/g, preferredBreak())
+          + raw.slice(rawOffset(prev.length - right));
+      editStart = null;
+      removedBreaks = "";
+      isSample = false;
+      update();
+    });
+    function preferredBreak() {
+      return newlines[mode] || raw.match(/\r\n?|\n/)?.[0] || "\n";
+    }
+    function syncLineControls() {
+      const breaks = new Set(raw.match(/\r\n?|\n/g));
+      if (breaks.size) mode = breaks.size > 1 ? "Mixed" : lineName(breaks.values().next().value);
+      else if (mode === "Mixed") mode = "LF";
+      for (const radio of document.querySelectorAll('input[name="mode"]')) radio.checked = radio.value === mode;
+      $("#otherMode").hidden = mode === "LF" || mode === "CRLF";
+      $("#otherMode").textContent = mode;
+      const ending = lastBreak(raw);
+      $("#terminate").checked = !!ending;
+      $("#terminate").disabled = !raw && !removedBreaks;
+      $("#ending").textContent = lineName(ending) || "None";
+      $("#newlineWarning").hidden = !!binary || !raw || !!ending;
+      $(".newline").hidden = !!binary;
+      // A deletion joining a lone CR and LF turns them into one displayed break.
+      if (!binary && source.value !== normalized(raw)) {
+        const caret = source.selectionStart;
+        source.value = raw;
+        source.setSelectionRange(caret, caret);
+      }
+    }
+    $(".segments").onchange = event => {
+      mode = event.target.value;
+      raw = normalized(raw).replace(/\n/g, newlines[mode]);
+      removedBreaks = normalized(removedBreaks).replace(/\n/g, newlines[mode]);
+      update();
+    };
+    $("#terminate").onchange = event => {
+      if (event.target.checked) {
+        raw += removedBreaks || preferredBreak();
+        removedBreaks = "";
+      } else {
+        removedBreaks = raw.match(/[\r\n]+$/)[0];
+        raw = raw.slice(0, -removedBreaks.length);
+      }
+      if (!raw) isSample = false;
+      update();
+    };
+    $("#clear").onclick = () => {
+      replaceSource("");
+      source.focus();
+    };
+    $("#loadExample").onclick = () => replaceSource(example, "", null, true);
+    $("#paste").onclick = async () => {
+      const request = ++loadRequest;
+      try {
+        const text = await navigator.clipboard.readText();
+        if (request !== loadRequest) return;
+        if (text) replaceSource(text);
+        else notify("The clipboard contains no text.");
+      } catch {
+        if (request !== loadRequest) return;
+        if (!binary) { source.focus(); source.select(); }
+        notify("Clipboard access unavailable. Paste directly into the text box.");
+      }
+    };
+
+    function fileEncoding(bytes) {
+      if (bytes[0] === 0xff && bytes[1] === 0xfe) return "UTF-16LE";
+      if (bytes[0] === 0xfe && bytes[1] === 0xff) return "UTF-16BE";
+      if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return "UTF-8";
+      if (encoding.value.startsWith("UTF-16")) return encoding.value;
+      return bytes.some(b => b > 127) ? "UTF-8" : "ASCII";
+    }
+    async function readFile(file) {
+      if (!file) return;
+      const request = ++loadRequest;
+      if (file.size > maxBytes) return notify("Choose a file of 64 KiB or less for this worksheet.");
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (request !== loadRequest) return;
+        if (!bytes.length) return notify("The selected file is empty.");
+        const format = fileEncoding(bytes);
+        let text;
+        try {
+          // ignoreBOM keeps the BOM in the decoded text so re-encoding is lossless.
+          const decoder = new TextDecoder(format === "ASCII" ? "UTF-8" : format, { fatal: true, ignoreBOM: true });
+          text = decoder.decode(bytes);
+        } catch {
+          replaceSource("", file.name, bytes);
+          return;
+        }
+        encoding.value = format;
+        replaceSource(text, file.name);
+      } catch {
+        notify("Could not read that file. Try selecting it again.");
+      }
+    }
+    $("#upload").onclick = () => $("#file").click();
+    $("#file").onchange = event => {
+      readFile(event.target.files[0]);
+      event.target.value = "";
+    };
+    document.addEventListener("dragover", event => {
+      if (!event.dataTransfer.types.includes("Files")) return;
+      event.preventDefault();
+      $(".input-card").classList.add("dragging");
+    });
+    document.addEventListener("dragleave", event => {
+      if (!event.relatedTarget) $(".input-card").classList.remove("dragging");
+    });
+    document.addEventListener("drop", event => {
+      $(".input-card").classList.remove("dragging");
+      if (!event.dataTransfer.files.length) return;
+      event.preventDefault();
+      if (event.dataTransfer.files.length === 1) readFile(event.dataTransfer.files[0]);
+      else notify("Drop one file at a time.");
+    });
+
+    function encodeText(text) {
+      // ASCII has already been validated and has the same byte values in UTF-8.
+      if (!encoding.value.startsWith("UTF-16")) return encoder.encode(text);
+      const bytes = new Uint8Array(text.length * 2);
+      const view = new DataView(bytes.buffer);
+      const littleEndian = encoding.value === "UTF-16LE";
+      for (let i = 0; i < text.length; i++) {
+        view.setUint16(i * 2, text.charCodeAt(i), littleEndian);
+      }
+      return bytes;
+    }
+
+    async function sha256(bytes) {
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest), hex).join("");
+    }
+
+    // Hash each original byte range directly. No padding or child hashes enter the data.
+    async function calculate(units, bytes, version) {
+      const offsets = [0];
+      if (!binary) {
+        const utf16 = encoding.value.startsWith("UTF-16");
+        let total = 0;
+        for (const char of units) {
+          const cp = char.codePointAt(0);
+          total += utf16 ? char.length * 2 : cp < 128 ? 1 : cp < 2048 ? 2 : cp < 65536 ? 3 : 4;
+          offsets.push(total);
+        }
+      }
+      const levels = new Map();
+      const jobs = [];
+      function chunk(start, end) {
+        const from = binary ? start : offsets[start];
+        const to = binary ? end : offsets[end];
+        const group = { start, end, size: to - from };
+        jobs.push(async () => { group.hash = await sha256(bytes.subarray(from, to)); });
+        return group;
+      }
+      const root = chunk(0, units.length);
+      const rowSize = Number(groupSize.value);
+      for (let width = rowSize; width === rowSize || width < units.length; width *= 2) {
+        const groups = [];
+        for (let i = 0; i < units.length; i += width) {
+          groups.push(chunk(i, Math.min(i + width, units.length)));
+        }
+        levels.set(width, groups);
+      }
+      for (let i = 0; i < jobs.length; i += 256) {
+        await Promise.all(jobs.slice(i, i + 256).map(run => run()));
+        if (revision !== version) return;
+      }
+      render(units, root, levels);
+    }
+
+    function setReady(ready) {
+      for (const id of ["#print", "#save", "#full", "#copyFull", "#viewFull"]) $(id).disabled = !ready;
+      $("#breakdown").setAttribute("aria-busy", String(!ready));
+      if (ready) $("#breakdown").hidden = false;
+      $(".progress").hidden = $("#breakdown").hidden;
+      if (!ready) {
+        $("#full").textContent = "—";
+        delete $("#full").dataset.hash;
+        $("#printHeading").replaceChildren();
+      }
+    }
+
+    async function update() {
+      ++loadRequest;
+      const version = ++revision;
+      const units = binary || Array.from(raw);
+      const total = units.length;
+      const invalid = !binary && encoding.value === "ASCII" ? units.findIndex(c => c.codePointAt(0) > 127) : -1;
+      outputBytes = invalid >= 0 ? null : binary || encodeText(raw);
+      $("#sample").hidden = !isSample;
+      $("#stats").textContent = [
+        !binary && count(total, "character"),
+        outputBytes && count(outputBytes.length, "byte")
+      ].filter(Boolean).join("  ·  ");
+      $(".encoding").hidden = !!binary;
+      $("#hexLabel").hidden = !binary;
+      encoding.setAttribute("aria-invalid", String(invalid >= 0));
+      $("#useUtf8").hidden = invalid < 0;
+      $("#fileName").textContent = filename;
+      $("#fileName").hidden = !filename;
+      syncLineControls();
+      $("#clear").disabled = !total && !removedBreaks;
+      setReady(false);
+      $("#empty").hidden = !!total;
+      $("#loadExample").hidden = !!total;
+      if (!total || !outputBytes || outputBytes.length > maxBytes) {
+        $("#breakdown").hidden = $(".progress").hidden = true;
+        checkedRows.clear();
+        table.replaceChildren();
+        $("#levels").replaceChildren();
+        $("#legend").replaceChildren();
+        $("#empty").hidden = false;
+        $("#emptyMessage").textContent = invalid >= 0
+          ? "ASCII cannot represent the character at offset " + invalid + ". Choose UTF-8 or UTF-16."
+          : total ? "Use up to 64 KiB of input per worksheet." : "Enter text or upload a file to see your checksums.";
+        return;
+      }
+      try {
+        await calculate(units, outputBytes, version);
+      } catch (error) {
+        if (version !== revision) return;
+        $("#breakdown").hidden = $(".progress").hidden = true;
+        $("#empty").hidden = false;
+        $("#emptyMessage").textContent = "SHA-256 is unavailable. Open this file locally or use HTTPS in a modern browser.";
+        console.error(error);
+      }
+    }
+
+    const specials = new Map([
+      [" ", ["SP", "Space"]], ["\n", ["LF", "Line feed"]], ["\r", ["CR", "Carriage return"]],
+      ["\t", ["TAB", "Tab"]], ["\uFEFF", ["BOM", "Byte order mark"]], ["\u00a0", ["NB", "Non-breaking space"]]
+    ]);
+    function displayUnit(value, legend) {
+      if (binary) return hex(value).toUpperCase();
+      if (!/[\s\p{Cc}\p{Cf}\p{M}]/u.test(value)) return value;
+      const code = "U+" + value.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+      const [label, description] = specials.get(value) || [code, code];
+      legend.set(label, description);
+      const token = element("span", "marker", label);
+      token.title = description;
+      return token;
+    }
+
+    function range(group) {
+      return (group.start + 1) + "–" + group.end;
+    }
+    function hashButton(group) {
+      const button = element("button", "sum", group.hash.slice(0, 4));
+      button.append(element("span", "dots", "…"), group.hash.slice(-4));
+      Object.assign(button.dataset, group);
+      button.title = "View full hash for " + (binary ? "bytes " : "characters ") + range(group);
+      button.setAttribute("aria-label", button.title + ", " + short(group.hash));
+      return button;
+    }
+    function checkbox(label, id) {
+      const box = element("input", "tick");
+      box.type = "checkbox";
+      box.setAttribute("aria-label", label);
+      if (id) box.id = id;
+      return box;
+    }
+    function renderTable(units, levels) {
+      const legend = new Map();
+      const widths = [...levels.keys()].slice(0, 3);
+      const rowSize = widths[0];
+      const label = binary ? " bytes" : " chars";
+      const header = element("thead");
+      const head = header.insertRow();
+      for (const name of ["", "Offset", binary ? "Bytes (hex)" : "Characters", ...widths.map(w => w + label)]) {
+        const th = element("th", "", name);
+        th.scope = "col";
+        if (!name) th.append(checkbox("Check all rows", "all"));
+        head.append(th);
+      }
+      const rows = levels.get(rowSize);
+      for (const [index, hash] of checkedRows) {
+        if (rows[index]?.hash !== hash) checkedRows.delete(index);
+      }
+      const content = document.createDocumentFragment();
+      content.append(header);
+      let body;
+      for (const [i, group] of rows.entries()) {
+        // Keep the four rows covered by the largest table checksum together in print.
+        if (i % 4 === 0) {
+          body = element("tbody");
+          content.append(body);
+        }
+        const row = body.insertRow();
+        const tick = checkbox("Check " + range(group));
+        tick.checked = checkedRows.has(i);
+        row.insertCell().append(tick);
+        row.append(element("td", "pos", group.start));
+        const chars = element("td", "chars");
+        const select = element("button", "group-text");
+        select.title = "Select " + range(group) + " in the source";
+        select.onclick = () => selectGroup(group.start, group.end);
+        chars.append(select);
+        for (let start = group.start; start < group.end; start += 4) {
+          const quartet = element("bdi", "quartet");
+          quartet.dir = "ltr";
+          for (let j = start; j < Math.min(start + 4, group.end); j++) {
+            quartet.append(displayUnit(units[j], legend));
+          }
+          select.append(quartet);
+        }
+        row.append(chars);
+        for (const width of widths) {
+          const span = width / rowSize;
+          if (i % span) continue;
+          const part = levels.get(width)[i / span];
+          const cell = row.insertCell();
+          cell.rowSpan = Math.min(span, rows.length - i);
+          if (span > 1) {
+            cell.className = "merged";
+            cell.dataset.caption = width + label + " · " + range(part);
+            cell.style.setProperty("--order", (i % 4 + cell.rowSpan) * 3 + (span === 2 ? 1 : 2));
+          }
+          cell.append(hashButton(part));
+        }
+      }
+      table.classList.toggle("hex", !!binary);
+      table.classList.toggle("long", rows.length > 24);
+      table.replaceChildren(content);
+      $("#legend").replaceChildren();
+      if (binary) $("#legend").textContent = "Binary view. Each pair of hex digits represents one original byte.";
+      for (const [name, description] of legend) {
+        if (name === description) continue;
+        $("#legend").append(element("span", "marker", name), " " + description + "   ");
+      }
+      if (legend.size) $("#legend").append("Boxed labels represent one character each.");
+      progress(checkedRows.size, rows.length);
+    }
+
+    function render(units, root, levels) {
+      const unit = binary ? "bytes" : "chars";
+      $("#levels").replaceChildren();
+      for (const [width, groups] of [...levels].slice(3)) {
+        const section = element("div", "level");
+        const ranges = element("div", "ranges");
+        for (const group of groups) {
+          const item = element("div");
+          item.append(element("span", "pos", range(group)), hashButton(group));
+          ranges.append(item);
+        }
+        section.append(element("h3", "", width + " " + unit), ranges);
+        $("#levels").prepend(section);
+      }
+      $(".larger").hidden = !$("#levels").childElementCount;
+      renderTable(units, levels);
+      Object.assign($("#full").dataset, root);
+      $("#full").textContent = short(root.hash);
+      const ending = binary ? "" : "  ·  Line endings " + (/[\r\n]/.test(raw) ? mode : "None") +
+        "  ·  Final newline " + $("#ending").textContent;
+      const title = filename || (isSample ? "Sample" : "Checksum worksheet");
+      $("#printHeading").replaceChildren(
+        element("h2", "", "Typekey   /   " + title),
+        element("p", "", $("#stats").textContent + "  ·  " + (binary ? "Hex" : encoding.value) + ending),
+        element("p", "printed-hash", "SHA-256   " + root.hash),
+        element("p", "", "Full checksum   " + short(root.hash) + "   ·   Group size " + groupSize.value + " " + unit +
+          "   ·   Skip the gaps between groups of four.")
+      );
+      setReady(true);
+    }
+
+    function progress(done, total) {
+      $("#checked").textContent = done + " of " + total + " checked";
+      $("#bar").style.width = (100 * done / total) + "%";
+      $("#all").indeterminate = done > 0 && done < total;
+      $("#all").checked = done === total;
+    }
+    table.onchange = event => {
+      const boxes = table.querySelectorAll("tbody .tick");
+      if (event.target.id === "all") {
+        for (const box of boxes) box.checked = event.target.checked;
+      }
+      checkedRows.clear();
+      boxes.forEach((box, i) => {
+        if (box.checked) checkedRows.set(i, box.closest("tr").querySelector(".sum").dataset.hash);
+      });
+      progress(checkedRows.size, boxes.length);
+    };
+    $("#toggleLevels").onclick = event => {
+      const expanded = event.currentTarget.getAttribute("aria-expanded") === "true";
+      event.currentTarget.setAttribute("aria-expanded", String(!expanded));
+      $("#levels").hidden = expanded;
+    };
+
+    function selectGroup(start, end) {
+      source.focus();
+      if (binary) {
+        // The read-only hex view separates byte pairs with a single space.
+        source.setSelectionRange(start * 3, end * 3 - 1);
+      } else {
+        const chars = Array.from(raw);
+        // CR and LF share one position in a textarea, even across a group boundary.
+        if (chars[start] === "\n" && chars[start - 1] === "\r") start--;
+        const position = i => normalized(chars.slice(0, i).join("")).length;
+        source.setSelectionRange(position(start), position(end));
+      }
+      if (source.scrollHeight > source.clientHeight) {
+        // setSelectionRange alone can leave the selection outside the visible area.
+        // Measure the wrapped prefix at the same width, excluding the scrollbar.
+        const prefix = source.cloneNode();
+        prefix.removeAttribute("id");
+        prefix.style.cssText = "visibility:hidden;position:absolute;overflow:hidden;height:0;min-height:0";
+        prefix.style.width = source.clientWidth + "px";
+        prefix.value = source.value.slice(0, source.selectionStart + 1);
+        source.after(prefix);
+        source.scrollTop = prefix.scrollHeight - source.clientHeight / 2;
+        prefix.remove();
+      }
+    }
+
+    function viewHash(button) {
+      const { hash, start, end, size } = button.dataset;
+      $("#hashTitle").textContent = button.id === "full" ? "Full checksum" :
+        (binary ? "Bytes " : "Characters ") + range({start: +start, end});
+      $("#hashInfo").textContent = "SHA-256  ·  " + count(+size, "byte");
+      $("#digest").textContent = hash;
+      $("#copyHash span").textContent = "Copy full hash";
+      $("#hashDialog").showModal();
+    }
+    $("#breakdown").onclick = event => {
+      const button = event.target.closest(".sum");
+      if (button) viewHash(button);
+    };
+    $("#viewFull").onclick = $("#full").onclick = () => viewHash($("#full"));
+    $("#copyFull").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("#full").dataset.hash);
+        notify("Full SHA-256 checksum copied");
+      } catch { viewHash($("#full")); }
+    };
+    $("#copyHash").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("#digest").textContent);
+        $("#copyHash span").textContent = "Copied";
+      } catch {
+        const selection = getSelection();
+        selection.selectAllChildren($("#digest"));
+        $("#copyHash span").textContent = "Use your device’s Copy command";
+      }
+    };
+    $("#help").onclick = () => $("#instructions").showModal();
+    for (const dialog of document.querySelectorAll("dialog")) {
+      dialog.querySelector(".close").onclick = () => dialog.close();
+      dialog.addEventListener("click", event => {
+        if (event.target === dialog && !dialog.matches(":hover")) dialog.close();
+      });
+    }
+    $("#hashDialog").onclose = () => { $("#digest").textContent = ""; };
+    // Print the warning inside the last unbroken block of rows so it cannot orphan.
+    window.addEventListener("beforeprint", () => {
+      const warning = $("#newlineWarning");
+      if (warning.hidden || $("#breakdown").hidden || $("#warningRow")) return;
+      const row = table.lastElementChild.insertRow();
+      row.id = "warningRow";
+      const cell = row.insertCell();
+      cell.colSpan = table.tHead.rows[0].cells.length;
+      cell.append(warning);
+    });
+    window.addEventListener("afterprint", () => {
+      if (!$("#warningRow")) return;
+      $("#breakdown").append($("#newlineWarning"));
+      $("#warningRow").remove();
+    });
+    $("#print").onclick = () => window.print();
+    $("#save").onclick = () => {
+      const blob = new Blob([outputBytes], {type: "application/octet-stream"});
+      const a = element("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename || "typekey.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    };
+
+    // Fine contour lines on the checksum card.
+    for (let i = 0; i < 33; i++) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M 104 " + (194 - i * 1.7) + " C 235 " + (165 - i * 4.6) +
+        " 225 " + (276 - i * 6.4) + " 303 " + (152 - i * 1.9) +
+        " S 412 " + (99 - i * 5.3) + " 454 " + (80 - i * 4.9));
+      $("#waves g").append(path);
+    }
+    $("#loadExample").click();
+  </script>
+  <div id="toast" role="status"></div>
+</body>
+</html>
