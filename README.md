@@ -7,7 +7,7 @@ Open [index.html](index.html) directly in a modern browser, or publish it as a s
 ## Copy a key between machines
 
 1. On the source machine, upload the original file or replace the sample with your text. File upload preserves exact bytes. The clipboard can change line endings.
-2. Choose a **Group size** from 4 to 64 in steps of 4. The default is 8 characters per row. Print the worksheet and keep it private because it contains the entire key.
+2. Choose a **Group size** from 4 to 64 in steps of 4. The default is 16 characters per row. Print the worksheet and keep it private because it contains the entire key.
 3. Open Typekey on the destination machine and select the same group size. Type the groups of four, skipping the gaps between them. Boxed labels represent actual characters. For example, `SP` is one space, and `CR` followed by `LF` is one Windows line break.
 4. Match the encoding, **Line endings** and **Final newline** to the printed sheet. Compare the whole checksum. If it differs, work down from the largest differing range to a single row. Click that row’s characters to select them in the source.
 5. Verify the full SHA-256 hash, then choose **Save file** to download the exact bytes you checked.
